@@ -1,0 +1,1108 @@
+/* ========================================================
+   RESET
+======================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family:
+        Inter,
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f4f4f4;
+    color: #111111;
+}
+
+
+/* ========================================================
+   ESTRUTURA
+======================================================== */
+
+.app-container {
+    min-height: 100vh;
+    display: flex;
+}
+
+
+/* ========================================================
+   SIDEBAR
+======================================================== */
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+
+    background: #101010;
+    color: white;
+
+    padding: 36px 24px;
+
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+
+/* ========================================================
+   LOGO
+======================================================== */
+
+.logo-area {
+    margin-bottom: 90px;
+}
+
+.logo-box {
+    width: 200px;
+    height: 48px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #bdff00,
+            #00e5ff 55%,
+            #755cff
+        );
+
+    color: #111;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 20px;
+    font-weight: 900;
+
+    border-radius: 14px;
+}
+
+
+/* ========================================================
+   NAVEGAÇÃO
+======================================================== */
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.nav-button {
+    width: 100%;
+
+    border: none;
+    background: transparent;
+
+    color: #bcbcbc;
+
+    padding: 14px 10px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition: 0.2s ease;
+}
+
+.nav-button:hover {
+    color: white;
+    transform: translateX(4px);
+}
+
+.menu-icon {
+    display: block;
+
+    width: 12px;
+    height: 12px;
+
+    background: #bdff00;
+
+    transform: rotate(45deg);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+
+    font-size: 10px;
+    color: #666;
+
+    letter-spacing: 2px;
+}
+
+
+/* ========================================================
+   CONTEÚDO PRINCIPAL
+======================================================== */
+
+.main-content {
+    margin-left: 260px;
+
+    width: calc(100% - 260px);
+
+    min-height: 100vh;
+
+    background: #eeeeee;
+}
+
+.page-content {
+    max-width: 1250px;
+
+    margin: auto;
+
+    padding: 80px 70px;
+
+    animation: pageFade 0.35s ease;
+}
+
+@keyframes pageFade {
+
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ========================================================
+   HERO
+======================================================== */
+
+.hero {
+    min-height: 470px;
+
+    display: grid;
+    grid-template-columns: 340px 1fr;
+
+    gap: 70px;
+
+    align-items: center;
+}
+
+
+/* ========================================================
+   FOTO
+======================================================== */
+
+.profile-photo {
+    width: 100%;
+    height: 340px;
+
+    background-image: url("imgs/profile-foto.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 12px;
+
+    border-radius: 14px;
+}
+
+.profile-photo::after {
+    content: "";
+
+    width: 80px;
+    height: 80px;
+
+    position: absolute;
+
+    right: -20px;
+    bottom: -20px;
+
+    background: #bdff00;
+
+    z-index: -1;
+}
+
+
+/* ========================================================
+   TEXTOS
+======================================================== */
+
+.eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 20px;
+}
+
+.hero h1,
+.page-content > h1 {
+
+    font-size: clamp(48px, 6vw, 85px);
+
+    line-height: 0.95;
+
+    letter-spacing: -4px;
+
+    max-width: 800px;
+
+    margin-bottom: 28px;
+}
+
+.highlight {
+    background: #bdff00;
+
+    padding: 0 8px;
+}
+
+.description,
+.page-intro {
+    max-width: 650px;
+
+    font-size: 17px;
+    line-height: 1.6;
+
+    color: #444;
+}
+
+.page-intro {
+    margin-bottom: 60px;
+}
+
+
+/* ========================================================
+   LINKS
+======================================================== */
+
+.social-buttons {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 35px;
+}
+
+.social-button {
+    text-decoration: none;
+
+    background: #111;
+    color: white;
+
+    padding: 15px 22px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    transition: 0.2s ease;
+}
+
+.social-button:hover {
+    background: #bdff00;
+    color: black;
+}
+
+.social-button.outline {
+    background: transparent;
+    color: black;
+
+    border: 2px solid black;
+}
+
+
+/* ========================================================
+   LINHA
+======================================================== */
+
+.section-line {
+    height: 2px;
+
+    background: #111;
+
+    margin: 55px 0 24px;
+}
+
+
+/* ========================================================
+   SOBRE
+======================================================== */
+
+.qualification-preview {
+
+    background: #d5d5d5;
+
+    padding: 50px;
+
+    display: grid;
+
+    grid-template-columns: 1fr 180px;
+
+    gap: 40px;
+
+    min-height: 270px;
+}
+
+.section-number {
+    font-size: 11px;
+
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    margin-bottom: 20px;
+}
+
+.qualification-preview h2,
+.insight-card h2 {
+
+    font-size: 38px;
+
+    margin-bottom: 20px;
+
+    letter-spacing: -1px;
+}
+
+.section-description {
+    max-width: 650px;
+
+    line-height: 1.6;
+
+    color: #444;
+}
+
+.color-block {
+    background:
+        linear-gradient(
+            135deg,
+            #bdff00,
+            #00e7ff
+        );
+}
+
+
+/* ========================================================
+   QUALIFICAÇÕES
+======================================================== */
+
+
+
+.qualification-card > p:first-child {
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+}
+
+.qualification-card h3 {
+
+    font-size: 30px;
+
+    letter-spacing: -1px;
+}
+
+.qualification-cards-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 24px;
+
+}
+
+
+/* CARD */
+
+.qualification-project-card {
+
+    background: #ffffff;
+
+    min-height: 440px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    border: 2px solid #111111;
+
+    cursor: pointer;
+
+    position: relative;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+/* DETALHE SUPERIOR */
+
+.qualification-project-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        #bdff00,
+        #00d9ff,
+        #765cff
+    );
+
+    z-index: 5;
+
+}
+
+
+/* HOVER */
+
+.qualification-project-card:hover {
+
+    transform: translateY(-8px);
+
+    box-shadow:
+        10px 10px 0 #111111;
+
+}
+
+
+/* ========================================================
+   IMAGEM
+======================================================== */
+
+.qualification-card-image {
+
+    width: 100%;
+    height: 210px;
+
+    background-color: #181818;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    position: relative;
+
+}
+
+
+/* ESCURECE LEVEMENTE A FOTO */
+
+.qualification-card-image::after {
+
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.05),
+            rgba(0, 0, 0, 0.35)
+        );
+
+}
+
+
+/* TIPO DE QUALIFICAÇÃO */
+
+.qualification-card-tag {
+
+    position: absolute;
+
+    bottom: 16px;
+    left: 18px;
+
+    z-index: 2;
+
+    background: #111111;
+    color: white;
+
+    padding: 7px 10px;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+
+}
+
+
+/* ========================================================
+   CONTEÚDO DO CARD
+======================================================== */
+
+.qualification-card-content {
+
+    padding: 24px;
+
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+}
+
+
+.qualification-card-content h3 {
+
+    color: #111111;
+
+    font-size: 27px;
+
+    line-height: 1.05;
+
+    letter-spacing: -1px;
+
+    margin-bottom: 16px;
+
+}
+
+
+.qualification-card-summary {
+
+    color: #555555;
+
+    line-height: 1.5;
+
+    font-size: 14px;
+
+    margin-bottom: 25px;
+
+}
+
+
+/* ========================================================
+   RODAPÉ
+======================================================== */
+
+.qualification-card-footer {
+
+    margin-top: auto;
+
+    padding-top: 18px;
+
+    border-top: 1px solid #111111;
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+
+.qualification-card-more {
+
+    color: #111111;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
+}
+
+
+.qualification-card-date {
+
+    color: #555555;
+
+    font-size: 11px;
+
+}
+
+
+/* ========================================================
+   SKILLS
+======================================================== */
+
+.skills-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 2px;
+
+    background: #111;
+}
+
+.skill-card {
+
+    background: white;
+
+    min-height: 160px;
+
+    padding: 28px;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    font-size: 22px;
+
+    font-weight: 900;
+
+    transition: 0.2s;
+}
+
+.skill-card:hover {
+
+    background: #bdff00;
+
+    transform: translateY(-5px);
+}
+
+
+/* ========================================================
+   MÉTRICAS
+======================================================== */
+
+.metrics {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 2px;
+
+    background: #111;
+
+    margin-bottom: 35px;
+}
+
+.metric-card {
+
+    background: #151515;
+
+    color: white;
+
+    padding: 30px;
+
+    min-height: 150px;
+}
+
+.metric-card p {
+
+    font-size: 11px;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 22px;
+}
+
+.metric-card h2 {
+
+    font-size: 50px;
+}
+
+.metric-card.green {
+
+    background: #bdff00;
+
+    color: black;
+}
+
+.metric-card.blue {
+
+    background: #00d9ff;
+
+    color: black;
+}
+
+
+/* ========================================================
+   DASHBOARD
+======================================================== */
+
+.dashboard-grid {
+
+    display: grid;
+
+    grid-template-columns: 2fr 1fr;
+
+    gap: 20px;
+}
+
+.chart-card {
+
+    background: #151515;
+
+    color: white;
+
+    padding: 30px;
+}
+
+.chart-card h3 {
+
+    margin-bottom: 20px;
+
+    font-size: 20px;
+}
+
+.insight-card {
+
+    background: #d5d5d5;
+
+    padding: 35px;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+}
+
+
+/* ========================================================
+   RESPONSIVIDADE
+======================================================== */
+
+@media (max-width: 900px) {
+
+
+    .qualification-cards-grid {
+    grid-template-columns: 1fr;
+    }
+
+    .modal-information {
+        padding: 30px 22px;
+    }
+
+    .modal-information h2 {
+        font-size: 36px;
+    }
+
+    .modal-image {
+        height: 230px;
+    }
+
+    .sidebar {
+        width: 80px;
+        padding: 25px 14px;
+    }
+
+    .sidebar .nav-button span:last-child,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+
+        margin-left: 80px;
+
+        width: calc(100% - 80px);
+    }
+
+    .page-content {
+        padding: 50px 30px;
+    }
+
+    .hero {
+
+        grid-template-columns: 1fr;
+    }
+
+    .profile-photo {
+
+        max-width: 350px;
+    }
+
+    .qualification-grid,
+    .skills-grid,
+    .metrics,
+    .dashboard-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+    .qualification-preview {
+
+        grid-template-columns: 1fr;
+    }
+
+    .color-block {
+
+        height: 120px;
+    }
+}
+
+/* ========================================================
+   MODAL
+======================================================== */
+
+.modal-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 1000;
+
+    background: rgba(0, 0, 0, 0.72);
+
+    backdrop-filter: blur(5px);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+
+    animation: modalBackground 0.2s ease;
+
+}
+
+
+.modal-overlay.hidden {
+
+    display: none;
+
+}
+
+
+/* ========================================================
+   JANELA DO MODAL
+======================================================== */
+
+.qualification-modal {
+
+    width: min(900px, 100%);
+
+    max-height: 85vh;
+
+    background: #ffffff;
+
+    border: 2px solid #111111;
+
+    position: relative;
+
+    overflow-y: auto;
+
+    box-shadow:
+        14px 14px 0 #bdff00;
+
+    animation: modalOpen 0.25s ease;
+
+}
+
+
+/* ========================================================
+   BOTÃO X
+======================================================== */
+
+.modal-close {
+
+    position: absolute;
+
+    top: 18px;
+    right: 20px;
+
+    z-index: 20;
+
+    width: 42px;
+    height: 42px;
+
+    border: none;
+
+    background: #111111;
+    color: white;
+
+    font-size: 28px;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    transition: 0.2s ease;
+
+}
+
+
+.modal-close:hover {
+
+    background: #bdff00;
+    color: #111111;
+
+}
+
+
+/* ========================================================
+   IMAGEM DO MODAL
+======================================================== */
+
+.modal-image {
+
+    width: 100%;
+
+    height: 320px;
+
+    background-color: #181818;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+}
+
+
+/* ========================================================
+   INFORMAÇÕES
+======================================================== */
+
+.modal-information {
+
+    padding: 45px;
+
+}
+
+
+.modal-category {
+
+    color: #555;
+
+    font-size: 11px;
+
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 12px;
+
+}
+
+
+.modal-information h2 {
+
+    font-size: 48px;
+
+    line-height: 1;
+
+    letter-spacing: -2px;
+
+    color: #111;
+
+    margin-bottom: 12px;
+
+}
+
+
+.modal-date {
+
+    font-size: 13px;
+
+    color: #555;
+
+}
+
+
+.modal-divider {
+
+    width: 100%;
+
+    height: 2px;
+
+    background: #111;
+
+    margin: 30px 0;
+
+}
+
+
+.modal-description {
+
+    color: #333;
+
+    font-size: 16px;
+
+    line-height: 1.7;
+
+    max-width: 700px;
+
+}
+
+
+/* ========================================================
+   ANIMAÇÕES
+======================================================== */
+
+@keyframes modalBackground {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+@keyframes modalOpen {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(20px)
+            scale(0.98);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+}
+
+/*
+##########################################################
+*/
+
