@@ -288,7 +288,7 @@ QUALIFICACOES = [
             "arquitetura de sistemas, inteligência artificial, análise de dados e redes de computadores."
         ),
 
-        "tipo": "FORMAÇÃO ACADÊMICA"
+        "tipo": "FORMAÇÃO ACADÊMICA",
     },
 
     {
@@ -308,7 +308,8 @@ QUALIFICACOES = [
             "projeto em equipe até a conclusão do TCC, que foi apresentado por todos do grupo."
         ),
 
-        "tipo": "TECNOLOGIA"
+        "tipo": "TECNOLOGIA",
+        "certificado": "imgs/certificado-etc.jpeg",
     },
 
     {
@@ -329,7 +330,9 @@ QUALIFICACOES = [
             "e trabalho em grupo, também desenvolvendo projetos de TELECOM, esquematizando fluxos de telecominações e estruturando projetos usando VOIP, PABX e telefonia fixa."
         ),
 
-        "tipo": "TECNOLOGIA"
+        "tipo": "TECNOLOGIA",
+
+        "certificado": "imgs/certificado-senac.jpeg",
     },
 
     {
@@ -349,7 +352,8 @@ QUALIFICACOES = [
             "voltados para problemas reais."
         ),
 
-        "tipo": "TECNOLOGIA"
+        "tipo": "TECNOLOGIA",
+        "certificado": "imgs/certificado-kumon.jpeg",
     },
 
     
@@ -813,7 +817,26 @@ def controlar_modal(card_clicks, close_click):
                         html.P(
                             qualificacao["descricao"],
                             className="modal-description"
-                        )
+                        ),
+
+                        html.Div(
+                            className="certificate-section",
+                            children=[
+
+                                html.P(
+                                    "CERTIFICADO",
+                                    className="certificate-label"
+                                ),
+
+                                html.Img(
+                                    src=app.get_asset_url(
+                                        qualificacao["certificado"]
+                                    ),
+                                    className="certificate-image"
+                                )
+
+                            ]
+                        ) if qualificacao.get("certificado") else None
 
                     ]
 
