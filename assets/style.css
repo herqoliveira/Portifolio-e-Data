@@ -650,44 +650,415 @@ body {
    SKILLS
 ======================================================== */
 
-.skills-grid {
+.skill-cards-grid {
 
     display: grid;
 
     grid-template-columns:
-        repeat(3, 1fr);
+        repeat(2, minmax(0, 1fr));
 
-    gap: 2px;
+    gap: 28px;
 
-    background: #111;
 }
 
-.skill-card {
 
-    background: white;
+/* ========================================================
+   CARD
+======================================================== */
 
-    min-height: 160px;
+.skill-project-card {
+
+    background: #ffffff;
+
+    min-height: 500px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    border: 2px solid #111111;
+
+    cursor: pointer;
+
+    position: relative;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+/* LINHA COLORIDA SUPERIOR */
+
+.skill-project-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 6px;
+
+    background: linear-gradient(
+        90deg,
+        #bdff00,
+        #00d9ff,
+        #765cff
+    );
+
+    z-index: 5;
+
+}
+
+
+/* HOVER */
+
+.skill-project-card:hover {
+
+    transform: translateY(-8px);
+
+    box-shadow:
+        12px 12px 0 #111111;
+
+}
+
+
+/* ========================================================
+   IMAGEM
+======================================================== */
+
+.skill-card-image {
+
+    width: 100%;
+    height: 270px;
+
+    background-color: #181818;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    position: relative;
+
+}
+
+
+.skill-card-image::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.05),
+            rgba(0, 0, 0, 0.45)
+        );
+
+}
+
+
+/* ========================================================
+   TAG
+======================================================== */
+
+.skill-card-tag {
+
+    position: absolute;
+
+    bottom: 18px;
+    left: 20px;
+
+    z-index: 2;
+
+    background: #111111;
+    color: #ffffff;
+
+    padding: 8px 12px;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    letter-spacing: 1.5px;
+
+}
+
+
+/* ========================================================
+   CONTEÚDO
+======================================================== */
+
+.skill-card-content {
 
     padding: 28px;
 
+    flex: 1;
+
     display: flex;
+    flex-direction: column;
 
-    align-items: flex-end;
-
-    font-size: 22px;
-
-    font-weight: 900;
-
-    transition: 0.2s;
 }
 
-.skill-card:hover {
+
+.skill-card-content h3 {
+
+    color: #111111;
+
+    font-size: 34px;
+
+    line-height: 1;
+
+    letter-spacing: -1.5px;
+
+    margin-bottom: 18px;
+
+}
+
+
+.skill-card-summary {
+
+    color: #555555;
+
+    line-height: 1.6;
+
+    font-size: 15px;
+
+    max-width: 500px;
+
+}
+
+
+/* ========================================================
+   RODAPÉ
+======================================================== */
+
+.skill-card-footer {
+
+    margin-top: auto;
+
+    padding-top: 22px;
+
+    border-top: 1px solid #111111;
+
+}
+
+
+.skill-card-more {
+
+    color: #111111;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
+}
+
+/* ========================================================
+   MODAL DE SKILLS
+======================================================== */
+
+.skill-modal {
+
+    width: min(1050px, 100%);
+
+    max-height: 90vh;
+
+    background: #ffffff;
+
+    border: 2px solid #111111;
+
+    position: relative;
+
+    overflow-y: auto;
+
+    box-shadow:
+        14px 14px 0 #00d9ff;
+
+    animation: modalOpen 0.25s ease;
+
+}
+
+
+/* ========================================================
+   IMAGEM PRINCIPAL
+======================================================== */
+
+.skill-modal-hero {
+
+    width: 100%;
+
+    height: 390px;
+
+    background-color: #181818;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+}
+
+
+/* ========================================================
+   CONTEÚDO
+======================================================== */
+
+.skill-modal-information {
+
+    padding: 50px;
+
+}
+
+
+.skill-modal-information h2 {
+
+    color: #111111;
+
+    font-size: 56px;
+
+    line-height: 0.95;
+
+    letter-spacing: -2px;
+
+    margin-bottom: 14px;
+
+}
+
+
+/* ========================================================
+   TÍTULOS INTERNOS
+======================================================== */
+
+.skill-section-label {
+
+    font-size: 11px;
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+    color: #555555;
+
+    margin-bottom: 18px;
+
+}
+
+
+/* ========================================================
+   GALERIA
+======================================================== */
+
+.skill-gallery-section {
+
+    margin-top: 50px;
+
+    padding-top: 30px;
+
+    border-top: 2px solid #111111;
+
+}
+
+
+.skill-gallery-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+}
+
+
+.skill-gallery-image {
+
+    width: 100%;
+
+    height: 280px;
+
+    object-fit: cover;
+
+    border: 2px solid #111111;
+
+    display: block;
+
+}
+
+
+/* ========================================================
+   LINKS
+======================================================== */
+
+.skill-links-section {
+
+    margin-top: 50px;
+
+    padding-top: 30px;
+
+    border-top: 2px solid #111111;
+
+}
+
+
+.skill-links-container {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+}
+
+
+.skill-modal-link {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    background: #111111;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    padding: 15px 20px;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
+    border: 2px solid #111111;
+
+    transition: 0.2s ease;
+
+}
+
+
+.skill-modal-link:hover {
 
     background: #bdff00;
 
-    transform: translateY(-5px);
+    color: #111111;
+
 }
 
+
+.skill-link-arrow {
+
+    margin-left: 4px;
+
+}
 
 /* ========================================================
    MÉTRICAS
@@ -859,6 +1230,46 @@ body {
     .color-block {
 
         height: 120px;
+    }
+    .skill-cards-grid {
+
+    grid-template-columns: 1fr;
+
+}
+
+
+    .skill-modal-information {
+
+        padding: 30px 22px;
+
+    }
+
+
+    .skill-modal-information h2 {
+
+        font-size: 40px;
+
+    }
+
+
+    .skill-modal-hero {
+
+        height: 260px;
+
+    }
+
+
+    .skill-gallery-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .skill-gallery-image {
+
+        height: auto;
+
     }
 }
 
@@ -1137,3 +1548,654 @@ body {
 ##########################################################
 */
 
+/* ========================================================
+   DASHBOARD - MERCADO DE REDES
+======================================================== */
+
+
+/* ========================================================
+   FILTROS
+======================================================== */
+
+.dashboard-filters {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+
+    margin-bottom: 28px;
+
+}
+
+
+.filter-box {
+
+    background: #ffffff;
+
+    border: 2px solid #111111;
+
+    padding: 16px;
+
+    position: relative;
+
+}
+
+
+.filter-box::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        #bdff00,
+        #00d9ff,
+        #765cff
+    );
+
+}
+
+
+.filter-box label {
+
+    display: block;
+
+    margin-bottom: 12px;
+
+    color: #111111;
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    letter-spacing: 1.5px;
+
+}
+
+
+/* ========================================================
+   DROPDOWN DO DASH
+======================================================== */
+
+.filter-box .Select-control {
+
+    border: 1px solid #cccccc !important;
+
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+}
+
+
+.filter-box .Select-placeholder {
+
+    color: #777777 !important;
+
+}
+
+
+.filter-box .Select-value-label {
+
+    color: #111111 !important;
+
+}
+
+
+.filter-box .Select-menu-outer {
+
+    border-radius: 0 !important;
+
+    border: 1px solid #111111 !important;
+
+    z-index: 50;
+
+}
+
+
+/* ========================================================
+   KPIs
+======================================================== */
+
+.dashboard-metrics {
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    margin-bottom: 70px;
+
+}
+
+
+.dashboard-metrics .metric-card {
+
+    min-height: 165px;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: space-between;
+
+    border: 2px solid #111111;
+
+}
+
+
+.metric-description {
+
+    font-size: 10px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+
+    opacity: 0.65;
+
+}
+
+
+/* ========================================================
+   TÍTULOS DE SEÇÃO
+======================================================== */
+
+.dashboard-section-header {
+
+    margin-top: 75px;
+
+    margin-bottom: 28px;
+
+    padding-top: 22px;
+
+    border-top: 2px solid #111111;
+
+}
+
+
+.dashboard-section-header h2 {
+
+    max-width: 760px;
+
+    color: #111111;
+
+    font-size: clamp(
+        30px,
+        4vw,
+        48px
+    );
+
+    line-height: 1;
+
+    letter-spacing: -2px;
+
+}
+
+
+/* ========================================================
+   GRID DOS GRÁFICOS
+======================================================== */
+
+.dashboard-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+
+    align-items: stretch;
+
+}
+
+
+/* ========================================================
+   CARDS DOS GRÁFICOS
+======================================================== */
+
+.dashboard-grid .chart-card,
+.chart-card-full {
+
+    background: #ffffff;
+
+    color: #111111;
+
+    border: 2px solid #111111;
+
+    padding: 22px;
+
+    overflow: hidden;
+
+    position: relative;
+
+}
+
+
+.dashboard-grid .chart-card::before,
+.chart-card-full::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    height: 5px;
+    width: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #bdff00,
+        #00d9ff,
+        #765cff
+    );
+
+}
+
+
+/* ========================================================
+   GRÁFICO GRANDE
+======================================================== */
+
+.chart-card-full {
+
+    width: 100%;
+
+    margin-bottom: 20px;
+
+}
+
+
+/* ========================================================
+   CABEÇALHO DO GRÁFICO
+======================================================== */
+
+.chart-header {
+
+    padding: 8px 8px 0;
+
+}
+
+
+.chart-header > p:first-child {
+
+    margin-bottom: 9px;
+
+    color: #666666;
+
+    font-size: 9px;
+
+    font-weight: 900;
+
+    letter-spacing: 1.7px;
+
+}
+
+
+.chart-header h3 {
+
+    margin-bottom: 6px;
+
+    color: #111111;
+
+    font-size: 21px;
+
+    letter-spacing: -0.5px;
+
+}
+
+
+.chart-description {
+
+    max-width: 620px;
+
+    color: #666666;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+}
+
+
+/* ========================================================
+   PLOTLY
+======================================================== */
+
+.dashboard-grid .js-plotly-plot,
+.chart-card-full .js-plotly-plot {
+
+    width: 100%;
+
+}
+
+
+/* ========================================================
+   TABELA
+======================================================== */
+
+.dashboard-table-container {
+
+    background: #ffffff;
+
+    border: 2px solid #111111;
+
+    padding: 30px;
+
+    overflow-x: auto;
+
+    position: relative;
+
+}
+
+
+.dashboard-table-container::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        #bdff00,
+        #00d9ff,
+        #765cff
+    );
+
+}
+
+
+.table-header {
+
+    margin-bottom: 28px;
+
+}
+
+
+.table-header h3 {
+
+    margin-bottom: 8px;
+
+    color: #111111;
+
+    font-size: 25px;
+
+    letter-spacing: -1px;
+
+}
+
+
+.table-header p {
+
+    color: #666666;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+}
+
+
+/* ========================================================
+   DATA TABLE
+======================================================== */
+
+.data-table {
+
+    width: 100%;
+
+    min-width: 950px;
+
+    border-collapse: collapse;
+
+    color: #111111;
+
+}
+
+
+.data-table th {
+
+    background: #111111;
+
+    color: #ffffff;
+
+    padding: 15px 13px;
+
+    font-size: 9px;
+
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
+    text-align: left;
+
+    white-space: nowrap;
+
+}
+
+
+.data-table td {
+
+    padding: 15px 13px;
+
+    border-bottom: 1px solid #dddddd;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+
+}
+
+
+.data-table tbody tr {
+
+    transition:
+        background 0.15s ease;
+
+}
+
+
+.data-table tbody tr:hover {
+
+    background: #f2f2f2;
+
+}
+
+
+/* Primeira coluna */
+
+.data-table td:first-child {
+
+    font-weight: 800;
+
+}
+
+
+/* ========================================================
+   INSIGHT FINAL
+======================================================== */
+
+.dashboard-insight {
+
+    margin-top: 35px;
+
+    padding: 45px;
+
+    background: #111111;
+
+    color: #ffffff;
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+
+.dashboard-insight::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 7px;
+    height: 100%;
+
+    background: #bdff00;
+
+}
+
+
+.dashboard-insight .section-number {
+
+    color: #bdff00;
+
+}
+
+
+.dashboard-insight h2 {
+
+    margin-bottom: 20px;
+
+    color: #ffffff;
+
+    font-size: 38px;
+
+    letter-spacing: -1.5px;
+
+}
+
+
+.dashboard-insight > p:last-child {
+
+    max-width: 850px;
+
+    color: #dddddd;
+
+    font-size: 16px;
+
+    line-height: 1.7;
+
+}
+
+
+/* ========================================================
+   LOADING
+======================================================== */
+
+.dashboard-grid .dash-spinner,
+.chart-card-full .dash-spinner {
+
+    margin: auto;
+
+}
+
+
+/* ========================================================
+   RESPONSIVIDADE
+======================================================== */
+
+@media (max-width: 1100px) {
+
+    .dashboard-metrics {
+
+        grid-template-columns:
+            repeat(2, 1fr);
+
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .dashboard-filters {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .dashboard-grid {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .dashboard-section-header {
+
+        margin-top: 55px;
+
+    }
+
+
+    .dashboard-section-header h2 {
+
+        font-size: 35px;
+
+    }
+
+
+    .dashboard-insight {
+
+        padding: 35px 28px;
+
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .dashboard-metrics {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .dashboard-grid .chart-card,
+    .chart-card-full {
+
+        padding: 12px;
+
+    }
+
+
+    .dashboard-table-container {
+
+        padding: 18px;
+
+    }
+
+
+    .dashboard-insight h2 {
+
+        font-size: 30px;
+
+    }
+
+}
