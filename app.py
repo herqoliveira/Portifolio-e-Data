@@ -78,36 +78,191 @@ def converter_salario(valor):
 
 
 def classificar_cargo(cargo):
-    """Padroniza os títulos das vagas e associa-os aos CBOs usados no CAGED."""
+
     if pd.isna(cargo):
         return "OUTROS", ""
 
-    texto = unicodedata.normalize("NFKD", str(cargo))
-    texto = texto.encode("ascii", "ignore").decode("utf-8").upper().strip()
 
-    # Engenheiro de redes de comunicação — CBO 214350
-    if ("ENGENHEIRO" in texto and "REDE" in texto) or "NETWORK ENGINEER" in texto:
-        return "ENGENHEIRO DE REDES DE COMUNICAÇÃO", "214350"
-
-    # Administrador de redes — CBO 212310
-    if ("ADMINISTRADOR" in texto and "REDE" in texto) or "NETWORK ADMIN" in texto:
-        return "ADMINISTRADOR DE REDES", "212310"
-
-    # Analista de redes e cargos próximos — CBO 212410
-    termos_analista = (
-        ("ANALISTA" in texto and "REDE" in texto)
-        or "NOC" in texto
-        or ("ESPECIALISTA" in texto and "REDE" in texto)
-        or ("CONSULTOR" in texto and "REDE" in texto)
-        or ("ARQUITETO" in texto and "REDE" in texto)
-        or "NETWORK ANALYST" in texto
-        or "NETWORK SPECIALIST" in texto
-        or "NETWORK OPERATIONS" in texto
+    texto = (
+        str(cargo)
+        .strip()
+        .upper()
     )
-    if termos_analista:
-        return "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS", "212410"
 
-    return texto, ""
+
+    # =====================================================
+    # GERÊNCIA DE TI
+    # =====================================================
+
+    if (
+        "GERENTE" in texto
+        and "PROJETO" in texto
+    ):
+        return (
+            "GERENTE DE PROJETOS DE TECNOLOGIA DA INFORMAÇÃO",
+            "142520"
+        )
+
+
+    # =====================================================
+    # ENGENHARIA
+    # =====================================================
+
+    if (
+        "ENGENHEIRO" in texto
+        and "REDE" in texto
+    ):
+        return (
+            "ENGENHEIRO DE REDES DE COMUNICAÇÃO",
+            "214350"
+        )
+
+
+    if (
+        "ENGENHEIRO" in texto
+        and (
+            "ELETRONICO" in texto
+            or "ELETRÔNICO" in texto
+        )
+    ):
+        return (
+            "ENGENHEIRO ELETRÔNICO",
+            "214310"
+        )
+
+
+    # =====================================================
+    # ADMINISTRAÇÃO DE REDES
+    # =====================================================
+
+    if (
+        "ADMINISTRADOR" in texto
+        and "REDE" in texto
+    ):
+        return (
+            "ADMINISTRADOR DE REDES",
+            "212310"
+        )
+
+
+    # =====================================================
+    # ANALISTA DE SUPORTE
+    # Deve vir ANTES do Analista de Redes
+    # =====================================================
+
+    if (
+        "ANALISTA" in texto
+        and "SUPORTE" in texto
+    ):
+        return (
+            "ANALISTA DE SUPORTE COMPUTACIONAL",
+            "212420"
+        )
+
+
+    # =====================================================
+    # ANALISTA DE TESTES
+    # =====================================================
+
+    if (
+        "ANALISTA" in texto
+        and (
+            "TESTE" in texto
+            or "QA" in texto
+        )
+    ):
+        return (
+            "ANALISTA DE TESTES DE TECNOLOGIA DA INFORMAÇÃO",
+            "212430"
+        )
+
+
+    # =====================================================
+    # ANALISTA DE REDES
+    # =====================================================
+
+    if (
+        "ANALISTA" in texto
+        and "REDE" in texto
+    ):
+        return (
+            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
+            "212410"
+        )
+
+
+    # NOC normalmente entra no grupo de redes
+    if "NOC" in texto:
+        return (
+            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
+            "212410"
+        )
+
+
+    if (
+        "ESPECIALISTA" in texto
+        and "REDE" in texto
+    ):
+        return (
+            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
+            "212410"
+        )
+
+
+    if (
+        "CONSULTOR" in texto
+        and "REDE" in texto
+    ):
+        return (
+            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
+            "212410"
+        )
+
+
+    # =====================================================
+    # TÉCNICO DE REDES
+    # =====================================================
+
+    if (
+        "TECNICO" in texto
+        and "REDE" in texto
+    ) or (
+        "TÉCNICO" in texto
+        and "REDE" in texto
+    ):
+        return (
+            "TÉCNICO DE REDE (TELECOMUNICAÇÕES)",
+            "313310"
+        )
+
+
+    # =====================================================
+    # HELP DESK / SUPORTE
+    # =====================================================
+
+    if (
+        "HELPDESK" in texto
+        or "HELP DESK" in texto
+        or "SERVICE DESK" in texto
+        or (
+            ("TECNICO" in texto or "TÉCNICO" in texto)
+            and "SUPORTE" in texto
+        )
+    ):
+        return (
+            "TÉCNICO DE SUPORTE AO USUÁRIO DE TI",
+            "317210"
+        )
+
+
+    # =====================================================
+    # NÃO CLASSIFICADO
+    # =====================================================
+
+    return (
+        texto,
+        ""
+    )
 
 
 def normalizar_uf(valor):
@@ -192,10 +347,53 @@ COLUNAS_SKILLS = [
 # PREPARA CAGED
 # ---------------------------------------------------------
 
+# =========================================================
+# CBO -> NOME DA PROFISSÃO
+# =========================================================
+
 MAPA_CBO_PROFISSAO = {
-    "212310": "ADMINISTRADOR DE REDES",
-    "212410": "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
-    "214350": "ENGENHEIRO DE REDES DE COMUNICAÇÃO",
+
+    # ---------------------------------------------
+    # REDES / INFRAESTRUTURA
+    # ---------------------------------------------
+
+    "212310":
+        "ADMINISTRADOR DE REDES",
+
+    "212410":
+        "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
+
+    "214350":
+        "ENGENHEIRO DE REDES DE COMUNICAÇÃO",
+
+    "313310":
+        "TÉCNICO DE REDE (TELECOMUNICAÇÕES)",
+
+
+    # ---------------------------------------------
+    # SUPORTE / INFRAESTRUTURA DE TI
+    # ---------------------------------------------
+
+    "212420":
+        "ANALISTA DE SUPORTE COMPUTACIONAL",
+
+    "317210":
+        "TÉCNICO DE SUPORTE AO USUÁRIO DE TI",
+
+
+    # ---------------------------------------------
+    # OUTRAS OCUPAÇÕES DE TI ENCONTRADAS NA BASE
+    # ---------------------------------------------
+
+    "212430":
+        "ANALISTA DE TESTES DE TECNOLOGIA DA INFORMAÇÃO",
+
+    "142520":
+        "GERENTE DE PROJETOS DE TECNOLOGIA DA INFORMAÇÃO",
+
+    "214310":
+        "ENGENHEIRO ELETRÔNICO",
+
 }
 
 
@@ -236,6 +434,12 @@ df_caged["_salario"] = (
 df_caged["_profissao"] = (
     df_caged["_cbo"]
     .map(MAPA_CBO_PROFISSAO)
+)
+df_caged["_profissao"] = (
+    df_caged["_profissao"]
+    .fillna(
+        "CBO " + df_caged["_cbo"]
+    )
 )
 
 
