@@ -1,3 +1,4 @@
+import gc
 import re
 import unicodedata
 
@@ -17,8 +18,14 @@ app.title = "Meu Portfólio"
 # =========================================================
 # CARREGAMENTO E PREPARAÇÃO DOS DADOS
 # =========================================================
-
-df_caged, df_skills = carregar_dados()
+#
+# Objetivo desta seção:
+# - manter apenas as colunas realmente usadas pelo dashboard;
+# - evitar cópias gigantes do CAGED;
+# - usar tipos compactos (category, float32, bool e uint8);
+# - marcar outliers por IQR sem criar um segundo DataFrame de 500k+ linhas.
+#
+# Isso é importante especialmente no Render Free (512 MB de RAM).
 
 
 def normalizar_nome_coluna(nome):
@@ -29,8 +36,8 @@ def normalizar_nome_coluna(nome):
     return nome.strip("_")
 
 
-def normalizar_dataframe(df):
-    df = df.copy()
+def normalizar_colunas_inplace(df):
+    """Normaliza somente os nomes das colunas, sem copiar o DataFrame inteiro."""
     df.columns = [normalizar_nome_coluna(coluna) for coluna in df.columns]
     return df
 
@@ -52,6 +59,7 @@ def localizar_coluna(df, candidatos, obrigatoria=True):
 
 
 def normalizar_cbo(valor):
+    """Normalização unitária, usada principalmente na base pequena de vagas."""
     if pd.isna(valor):
         return ""
     valor = str(valor).strip()
@@ -60,210 +68,37 @@ def normalizar_cbo(valor):
     return re.sub(r"[^0-9]", "", valor)
 
 
-def converter_salario(valor):
-    if pd.isna(valor):
-        return np.nan
-    if isinstance(valor, (int, float, np.integer, np.floating)):
-        return float(valor)
-
-    valor = str(valor).replace("R$", "").replace(" ", "").strip()
-    if "," in valor and "." in valor:
-        valor = valor.replace(".", "").replace(",", ".")
-    elif "," in valor:
-        valor = valor.replace(",", ".")
-
-    try:
-        return float(valor)
-    except ValueError:
-        return np.nan
-
-
-def classificar_cargo(cargo):
-
-    if pd.isna(cargo):
-        return "OUTROS", ""
-
-
-    texto = (
-        str(cargo)
-        .strip()
-        .upper()
-    )
-
-
-    # =====================================================
-    # GERÊNCIA DE TI
-    # =====================================================
-
-    if (
-        "GERENTE" in texto
-        and "PROJETO" in texto
-    ):
-        return (
-            "GERENTE DE PROJETOS DE TECNOLOGIA DA INFORMAÇÃO",
-            "142520"
-        )
-
-
-    # =====================================================
-    # ENGENHARIA
-    # =====================================================
-
-    if (
-        "ENGENHEIRO" in texto
-        and "REDE" in texto
-    ):
-        return (
-            "ENGENHEIRO DE REDES DE COMUNICAÇÃO",
-            "214350"
-        )
-
-
-    if (
-        "ENGENHEIRO" in texto
-        and (
-            "ELETRONICO" in texto
-            or "ELETRÔNICO" in texto
-        )
-    ):
-        return (
-            "ENGENHEIRO ELETRÔNICO",
-            "214310"
-        )
-
-
-    # =====================================================
-    # ADMINISTRAÇÃO DE REDES
-    # =====================================================
-
-    if (
-        "ADMINISTRADOR" in texto
-        and "REDE" in texto
-    ):
-        return (
-            "ADMINISTRADOR DE REDES",
-            "212310"
-        )
-
-
-    # =====================================================
-    # ANALISTA DE SUPORTE
-    # Deve vir ANTES do Analista de Redes
-    # =====================================================
-
-    if (
-        "ANALISTA" in texto
-        and "SUPORTE" in texto
-    ):
-        return (
-            "ANALISTA DE SUPORTE COMPUTACIONAL",
-            "212420"
-        )
-
-
-    # =====================================================
-    # ANALISTA DE TESTES
-    # =====================================================
-
-    if (
-        "ANALISTA" in texto
-        and (
-            "TESTE" in texto
-            or "QA" in texto
-        )
-    ):
-        return (
-            "ANALISTA DE TESTES DE TECNOLOGIA DA INFORMAÇÃO",
-            "212430"
-        )
-
-
-    # =====================================================
-    # ANALISTA DE REDES
-    # =====================================================
-
-    if (
-        "ANALISTA" in texto
-        and "REDE" in texto
-    ):
-        return (
-            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
-            "212410"
-        )
-
-
-    # NOC normalmente entra no grupo de redes
-    if "NOC" in texto:
-        return (
-            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
-            "212410"
-        )
-
-
-    if (
-        "ESPECIALISTA" in texto
-        and "REDE" in texto
-    ):
-        return (
-            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
-            "212410"
-        )
-
-
-    if (
-        "CONSULTOR" in texto
-        and "REDE" in texto
-    ):
-        return (
-            "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
-            "212410"
-        )
-
-
-    # =====================================================
-    # TÉCNICO DE REDES
-    # =====================================================
-
-    if (
-        "TECNICO" in texto
-        and "REDE" in texto
-    ) or (
-        "TÉCNICO" in texto
-        and "REDE" in texto
-    ):
-        return (
-            "TÉCNICO DE REDE (TELECOMUNICAÇÕES)",
-            "313310"
-        )
-
-
-    # =====================================================
-    # HELP DESK / SUPORTE
-    # =====================================================
-
-    if (
-        "HELPDESK" in texto
-        or "HELP DESK" in texto
-        or "SERVICE DESK" in texto
-        or (
-            ("TECNICO" in texto or "TÉCNICO" in texto)
-            and "SUPORTE" in texto
-        )
-    ):
-        return (
-            "TÉCNICO DE SUPORTE AO USUÁRIO DE TI",
-            "317210"
-        )
-
-
-    # =====================================================
-    # NÃO CLASSIFICADO
-    # =====================================================
+def normalizar_serie_cbo(serie):
+    """Normaliza uma coluna inteira de CBO de forma vetorizada."""
+    if pd.api.types.is_numeric_dtype(serie):
+        numeros = pd.to_numeric(serie, errors="coerce").round().astype("Int64")
+        return numeros.astype("string").fillna("")
 
     return (
-        texto,
-        ""
+        serie.astype("string")
+        .str.strip()
+        .str.replace(r"\.0$", "", regex=True)
+        .str.replace(r"[^0-9]", "", regex=True)
+        .fillna("")
     )
+
+
+def converter_serie_salario(serie):
+    """Converte a coluna salarial inteira sem apply linha a linha quando possível."""
+    if pd.api.types.is_numeric_dtype(serie):
+        return pd.to_numeric(serie, errors="coerce")
+
+    texto = (
+        serie.astype("string")
+        .str.replace("R$", "", regex=False)
+        .str.replace(" ", "", regex=False)
+        .str.strip()
+    )
+
+    # Para os dados usados neste projeto, o formato esperado é brasileiro.
+    # Remove pontos de milhar e troca vírgula decimal por ponto.
+    texto = texto.str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
+    return pd.to_numeric(texto, errors="coerce")
 
 
 def normalizar_uf(valor):
@@ -286,56 +121,74 @@ def normalizar_uf(valor):
     }
     return mapa_estados.get(texto, texto)
 
-def remover_outliers_salario(df):
-    grupos = []
 
-    for profissao, grupo in df.groupby("_profissao"):
+def classificar_cargo(cargo):
+    """Padroniza os títulos das vagas e associa um CBO compatível."""
+    if pd.isna(cargo):
+        return "OUTROS", ""
 
-        q1 = grupo["_salario"].quantile(0.25)
-        q3 = grupo["_salario"].quantile(0.75)
+    texto = str(cargo).strip().upper()
 
-        iqr = q3 - q1
+    if "GERENTE" in texto and "PROJETO" in texto:
+        return "GERENTE DE PROJETOS DE TECNOLOGIA DA INFORMAÇÃO", "142520"
 
-        limite_inferior = q1 - 1.5 * iqr
-        limite_superior = q3 + 1.5 * iqr
+    if "ENGENHEIRO" in texto and "REDE" in texto:
+        return "ENGENHEIRO DE REDES DE COMUNICAÇÃO", "214350"
 
-        grupo_limpo = grupo[
-            (grupo["_salario"] >= limite_inferior)
-            & (grupo["_salario"] <= limite_superior)
-        ].copy()
+    if "ENGENHEIRO" in texto and ("ELETRONICO" in texto or "ELETRÔNICO" in texto):
+        return "ENGENHEIRO ELETRÔNICO", "214310"
 
-        grupos.append(grupo_limpo)
+    if "ADMINISTRADOR" in texto and "REDE" in texto:
+        return "ADMINISTRADOR DE REDES", "212310"
 
-    return pd.concat(
-        grupos,
-        ignore_index=True
-    )
+    # Suporte e testes antes da regra genérica de Analista de Redes.
+    if "ANALISTA" in texto and "SUPORTE" in texto:
+        return "ANALISTA DE SUPORTE COMPUTACIONAL", "212420"
 
-# Normaliza os nomes das colunas antes de procurá-las.
-df_caged = normalizar_dataframe(df_caged)
-df_skills = normalizar_dataframe(df_skills)
+    if "ANALISTA" in texto and ("TESTE" in texto or "QA" in texto):
+        return "ANALISTA DE TESTES DE TECNOLOGIA DA INFORMAÇÃO", "212430"
 
-# ---------------------------------------------------------
-# Colunas reais do CAGED
-# ---------------------------------------------------------
-COL_CBO_CAGED = localizar_coluna(df_caged, ["cbo", "cbo_2002", "cbo2002", "codigo_cbo"])
-COL_UF_CAGED = localizar_coluna(df_caged, ["uf", "estado", "sigla_uf"])
-COL_SALARIO_CAGED = localizar_coluna(
-    df_caged,
-    ["salario", "salario_mensal", "remuneracao", "remuneracao_media", "vl_remun_media_nom"],
-)
-COL_IDADE_CAGED = localizar_coluna(df_caged, ["idade", "idade_trabalhador"], obrigatoria=False)
-COL_ESCOLARIDADE_CAGED = localizar_coluna(
-    df_caged,
-    ["grau_instrucao", "grau_de_instrucao", "escolaridade", "nivel_escolaridade"],
-    obrigatoria=False,
-)
+    if "ANALISTA" in texto and "REDE" in texto:
+        return "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS", "212410"
 
-# ---------------------------------------------------------
-# Colunas reais da base de vagas
-# ---------------------------------------------------------
-COL_CARGO_SKILLS = localizar_coluna(df_skills, ["cargo", "profissao", "ocupacao", "titulo_vaga"])
-COL_UF_SKILLS = localizar_coluna(df_skills, ["estado", "uf", "sigla_uf"])
+    if "NOC" in texto:
+        return "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS", "212410"
+
+    if "ESPECIALISTA" in texto and "REDE" in texto:
+        return "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS", "212410"
+
+    if "CONSULTOR" in texto and "REDE" in texto:
+        return "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS", "212410"
+
+    if (("TECNICO" in texto or "TÉCNICO" in texto) and "REDE" in texto):
+        return "TÉCNICO DE REDE (TELECOMUNICAÇÕES)", "313310"
+
+    if (
+        "HELPDESK" in texto
+        or "HELP DESK" in texto
+        or "SERVICE DESK" in texto
+        or (("TECNICO" in texto or "TÉCNICO" in texto) and "SUPORTE" in texto)
+    ):
+        return "TÉCNICO DE SUPORTE AO USUÁRIO DE TI", "317210"
+
+    return texto, ""
+
+
+# =========================================================
+# MAPAS E COLUNAS DA ANÁLISE
+# =========================================================
+
+MAPA_CBO_PROFISSAO = {
+    "212310": "ADMINISTRADOR DE REDES",
+    "212410": "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
+    "214350": "ENGENHEIRO DE REDES DE COMUNICAÇÃO",
+    "313310": "TÉCNICO DE REDE (TELECOMUNICAÇÕES)",
+    "212420": "ANALISTA DE SUPORTE COMPUTACIONAL",
+    "317210": "TÉCNICO DE SUPORTE AO USUÁRIO DE TI",
+    "212430": "ANALISTA DE TESTES DE TECNOLOGIA DA INFORMAÇÃO",
+    "142520": "GERENTE DE PROJETOS DE TECNOLOGIA DA INFORMAÇÃO",
+    "214310": "ENGENHEIRO ELETRÔNICO",
+}
 
 COLUNAS_CERTIFICACOES = ["ccna", "ccnp", "fortinet", "itil", "devnet"]
 COLUNAS_SKILLS = [
@@ -344,241 +197,188 @@ COLUNAS_SKILLS = [
     "aws", "azure", "gcp", "ingles", "formacao_superior",
 ]
 
-# ---------------------------------------------------------
-# PREPARA CAGED
-# ---------------------------------------------------------
 
 # =========================================================
-# CBO -> NOME DA PROFISSÃO
+# CARREGA OS CSVs
 # =========================================================
 
-MAPA_CBO_PROFISSAO = {
+df_caged, df_skills = carregar_dados()
+normalizar_colunas_inplace(df_caged)
+normalizar_colunas_inplace(df_skills)
 
-    # ---------------------------------------------
-    # REDES / INFRAESTRUTURA
-    # ---------------------------------------------
-
-    "212310":
-        "ADMINISTRADOR DE REDES",
-
-    "212410":
-        "ANALISTA DE REDES E DE COMUNICAÇÃO DE DADOS",
-
-    "214350":
-        "ENGENHEIRO DE REDES DE COMUNICAÇÃO",
-
-    "313310":
-        "TÉCNICO DE REDE (TELECOMUNICAÇÕES)",
-
-
-    # ---------------------------------------------
-    # SUPORTE / INFRAESTRUTURA DE TI
-    # ---------------------------------------------
-
-    "212420":
-        "ANALISTA DE SUPORTE COMPUTACIONAL",
-
-    "317210":
-        "TÉCNICO DE SUPORTE AO USUÁRIO DE TI",
-
-
-    # ---------------------------------------------
-    # OUTRAS OCUPAÇÕES DE TI ENCONTRADAS NA BASE
-    # ---------------------------------------------
-
-    "212430":
-        "ANALISTA DE TESTES DE TECNOLOGIA DA INFORMAÇÃO",
-
-    "142520":
-        "GERENTE DE PROJETOS DE TECNOLOGIA DA INFORMAÇÃO",
-
-    "214310":
-        "ENGENHEIRO ELETRÔNICO",
-
-}
-
-
-# =========================================================
-# NORMALIZA CBO
-# =========================================================
-
-df_caged["_cbo"] = (
-    df_caged[COL_CBO_CAGED]
-    .apply(normalizar_cbo)
+COL_CBO_CAGED = localizar_coluna(df_caged, ["cbo", "cbo_2002", "cbo2002", "codigo_cbo"])
+COL_UF_CAGED = localizar_coluna(df_caged, ["uf", "estado", "sigla_uf"])
+COL_SALARIO_CAGED = localizar_coluna(
+    df_caged,
+    ["salario", "salario_mensal", "remuneracao", "remuneracao_media", "vl_remun_media_nom"],
 )
+COL_CARGO_SKILLS = localizar_coluna(df_skills, ["cargo", "profissao", "ocupacao", "titulo_vaga"])
+COL_UF_SKILLS = localizar_coluna(df_skills, ["estado", "uf", "sigla_uf"])
 
 
 # =========================================================
-# NORMALIZA UF
+# PREPARA CAGED DE FORMA COMPACTA
 # =========================================================
 
+# CBO em formato textual padronizado.
+df_caged["_cbo"] = normalizar_serie_cbo(df_caged[COL_CBO_CAGED])
+
+# O CAGED já usa siglas na base atual; esta operação é vetorizada.
 df_caged["_uf"] = (
     df_caged[COL_UF_CAGED]
-    .apply(normalizar_uf)
+    .astype("string")
+    .str.upper()
+    .str.strip()
+    .fillna("")
 )
 
+# Salário em número.
+df_caged["_salario"] = converter_serie_salario(df_caged[COL_SALARIO_CAGED])
 
-# =========================================================
-# NORMALIZA SALÁRIO
-# =========================================================
+# Nome da profissão pelo CBO. Códigos ainda não mapeados continuam visíveis,
+# em vez de serem descartados.
+profissoes_mapeadas = df_caged["_cbo"].map(MAPA_CBO_PROFISSAO)
+mascara_cbo_sem_nome = profissoes_mapeadas.isna()
 
-df_caged["_salario"] = (
-    df_caged[COL_SALARIO_CAGED]
-    .apply(converter_salario)
-)
-
-
-# =========================================================
-# CRIA NOME DA PROFISSÃO
-# =========================================================
-
-df_caged["_profissao"] = (
-    df_caged["_cbo"]
-    .map(MAPA_CBO_PROFISSAO)
-)
-df_caged["_profissao"] = (
-    df_caged["_profissao"]
-    .fillna(
-        "CBO " + df_caged["_cbo"]
+if mascara_cbo_sem_nome.any():
+    fallback_profissao = (
+        "CBO "
+        + df_caged.loc[mascara_cbo_sem_nome, "_cbo"].astype("string")
     )
+    profissoes_mapeadas.loc[mascara_cbo_sem_nome] = fallback_profissao
+else:
+    # Objeto pequeno apenas para manter o del posterior simples e seguro.
+    fallback_profissao = None
+
+df_caged["_profissao"] = profissoes_mapeadas
+
+# Descarta somente linhas realmente inválidas.
+mascara_valida = (
+    df_caged["_cbo"].ne("")
+    & df_caged["_salario"].notna()
+    & df_caged["_salario"].gt(0)
 )
-
-
-# IMPORTANTE:
-# Não apagamos mais CBOs que não estão no mapa.
-#
-# Caso exista algum CBO ainda não cadastrado,
-# ele continua no DataFrame e será identificado
-# pelo próprio código.
-
-df_caged["_profissao"] = (
-    df_caged["_profissao"]
-    .fillna(
-        "CBO " + df_caged["_cbo"]
-    )
-)
-
-
-# =========================================================
-# REMOVE SOMENTE REGISTROS REALMENTE INVÁLIDOS
-# =========================================================
-
-df_caged = df_caged[
-    df_caged["_cbo"] != ""
+df_caged = df_caged.loc[
+    mascara_valida,
+    ["_profissao", "_cbo", "_uf", "_salario"],
 ].copy()
 
+# Os temporários abaixo ainda apontam para estruturas grandes.
+# Apagá-los aqui permite que a memória da base original seja liberada.
+del profissoes_mapeadas, fallback_profissao, mascara_cbo_sem_nome, mascara_valida
+gc.collect()
 
-df_caged = df_caged.dropna(
-    subset=["_salario"]
-)
-
-
-df_caged = df_caged[
-    df_caged["_salario"] > 0
-].copy()
-
-df_analise = remover_outliers_salario(
-    df_caged
-)
-
-# =========================================================
-# IDADE
-# =========================================================
-
-if COL_IDADE_CAGED:
-
-    df_caged["_idade"] = pd.to_numeric(
-        df_caged[COL_IDADE_CAGED],
-        errors="coerce"
-    )
-
-else:
-
-    df_caged["_idade"] = np.nan
+# Tipos compactos: uma redução grande de RAM em relação a strings object.
+df_caged["_profissao"] = df_caged["_profissao"].astype("category")
+df_caged["_cbo"] = df_caged["_cbo"].astype("category")
+df_caged["_uf"] = df_caged["_uf"].astype("category")
+df_caged["_salario"] = pd.to_numeric(df_caged["_salario"], errors="coerce").astype("float32")
+df_caged.reset_index(drop=True, inplace=True)
 
 
 # =========================================================
-# ESCOLARIDADE
+# MARCA OUTLIERS POR IQR SEM DUPLICAR O DATAFRAME
 # =========================================================
 
-if COL_ESCOLARIDADE_CAGED:
+def calcular_mascara_salario_valido_iqr(df):
+    """Retorna bool por linha. Frequência usa todos; salários usam True."""
+    if df.empty:
+        return np.zeros(0, dtype=bool)
 
-    df_caged["_escolaridade"] = (
-        df_caged[COL_ESCOLARIDADE_CAGED]
-        .astype(str)
-        .str.strip()
-    )
+    salarios = df["_salario"].to_numpy(dtype=np.float32, copy=False)
+    codigos_profissao = df["_profissao"].cat.codes.to_numpy(copy=False)
+    valido = np.ones(len(df), dtype=bool)
 
-else:
+    for codigo in np.unique(codigos_profissao):
+        if codigo < 0:
+            continue
 
-    df_caged["_escolaridade"] = ""
+        pertence = codigos_profissao == codigo
+        valores = salarios[pertence]
+
+        # Não é prudente classificar outlier com amostras muito pequenas.
+        if valores.size < 4:
+            continue
+
+        q1, q3 = np.quantile(valores, [0.25, 0.75])
+        iqr = q3 - q1
+
+        if not np.isfinite(iqr) or iqr <= 0:
+            continue
+
+        limite_inferior = max(0.0, float(q1 - 1.5 * iqr))
+        limite_superior = float(q3 + 1.5 * iqr)
+        valido[pertence] = (
+            (valores >= limite_inferior)
+            & (valores <= limite_superior)
+        )
+
+    return valido
+
+
+df_caged["_salario_valido"] = calcular_mascara_salario_valido_iqr(df_caged)
 
 
 # =========================================================
-# DIAGNÓSTICO
+# PREPARA VAGAS / SKILLS
 # =========================================================
 
-print("\n==========================================")
-print("DIAGNÓSTICO DO CAGED")
-print("==========================================")
-
-print(
-    "\nCBOs encontrados:"
-)
-
-print(
-    df_caged["_cbo"]
-    .value_counts()
-    .sort_index()
-)
-
-print(
-    "\nProfissões encontradas:"
-)
-
-print(
-    df_caged["_profissao"]
-    .value_counts()
-)
-
-print(
-    "\nTotal de CBOs diferentes:",
-    df_caged["_cbo"].nunique()
-)
-
-print(
-    "Total de profissões diferentes:",
-    df_caged["_profissao"].nunique()
-)
-
-print("==========================================\n")
-
-# ---------------------------------------------------------
-# Prepara vagas / skills
-# ---------------------------------------------------------
 classificacao_cargos = df_skills[COL_CARGO_SKILLS].apply(classificar_cargo)
 df_skills["_profissao"] = classificacao_cargos.apply(lambda item: item[0])
 df_skills["_cbo"] = classificacao_cargos.apply(lambda item: item[1])
 df_skills["_uf"] = df_skills[COL_UF_SKILLS].apply(normalizar_uf)
+del classificacao_cargos
 
-# ---------------------------------------------------------
-# União pedida na atividade: profissão + CBO + UF
-# ---------------------------------------------------------
-# Agregamos as vagas antes do merge para não multiplicar registros salariais.
-resumo_vagas = (
-    df_skills[df_skills["_cbo"] != ""]
-    .groupby(["_profissao", "_cbo", "_uf"], dropna=False)
-    .size()
-    .reset_index(name="quantidade_vagas")
-)
+# Converte requisitos para 0/1 já no carregamento. Depois o callback só soma.
+def valor_foi_mencionado(valor):
+    if pd.isna(valor):
+        return 0
+    if isinstance(valor, (int, float, np.integer, np.floating)):
+        return int(float(valor) > 0)
 
-df_unificado = pd.merge(
-    df_caged,
-    resumo_vagas,
-    on=["_profissao", "_cbo", "_uf"],
-    how="left",
-)
-df_unificado["quantidade_vagas"] = df_unificado["quantidade_vagas"].fillna(0).astype(int)
+    texto = str(valor).strip().lower()
+    if texto in {"", "0", "0.0", "nao", "não", "false", "none", "nan", "n/a"}:
+        return 0
+    return 1
+
+
+for coluna in COLUNAS_SKILLS + COLUNAS_CERTIFICACOES:
+    if coluna in df_skills.columns:
+        df_skills[coluna] = df_skills[coluna].map(valor_foi_mencionado).astype("uint8")
+
+colunas_vagas_usadas = ["_profissao", "_cbo", "_uf"] + [
+    coluna
+    for coluna in COLUNAS_SKILLS + COLUNAS_CERTIFICACOES
+    if coluna in df_skills.columns
+]
+df_skills = df_skills.loc[:, colunas_vagas_usadas].copy()
+df_skills["_profissao"] = df_skills["_profissao"].astype("category")
+df_skills["_cbo"] = df_skills["_cbo"].astype("category")
+df_skills["_uf"] = df_skills["_uf"].astype("category")
+df_skills.reset_index(drop=True, inplace=True)
+
+# Força a coleta de objetos temporários antes de o servidor começar a atender.
+gc.collect()
+
+
+# =========================================================
+# OPÇÕES DOS FILTROS (CALCULADAS UMA VEZ)
+# =========================================================
+
+OPCOES_PROFISSAO = [
+    {"label": str(valor).title(), "value": str(valor)}
+    for valor in sorted(df_caged["_profissao"].cat.categories.tolist())
+]
+OPCOES_CBO = [
+    {"label": str(valor), "value": str(valor)}
+    for valor in sorted(df_caged["_cbo"].cat.categories.tolist())
+    if str(valor)
+]
+OPCOES_UF = [
+    {"label": str(valor), "value": str(valor)}
+    for valor in sorted(df_caged["_uf"].cat.categories.tolist())
+    if str(valor)
+]
 
 
 # =========================================================
@@ -588,15 +388,8 @@ df_unificado["quantidade_vagas"] = df_unificado["quantidade_vagas"].fillna(0).as
 def formatar_moeda(valor):
     if pd.isna(valor):
         return "—"
-    texto = f"{valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    texto = f"{float(valor):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return f"R$ {texto}"
-
-
-def aplicar_filtro(df, coluna, valor):
-    if valor is None or valor == "" or valor == []:
-        return df
-    valores = valor if isinstance(valor, list) else [valor]
-    return df[df[coluna].isin(valores)]
 
 
 def figura_vazia(mensagem):
@@ -634,26 +427,29 @@ def aplicar_tema_figura(fig):
     return fig
 
 
-def valor_foi_mencionado(valor):
-    """Converte campos 0/1, sim/não ou texto preenchido em uma menção binária."""
-    if pd.isna(valor):
-        return 0
-    if isinstance(valor, (int, float, np.integer, np.floating)):
-        return int(float(valor) > 0)
+def construir_mascara(df, profissao=None, cbo=None, uf=None):
+    """Cria uma máscara booleana sem copiar o DataFrame inteiro."""
+    mascara = np.ones(len(df), dtype=bool)
 
-    texto = str(valor).strip().lower()
-    if texto in {"", "0", "0.0", "nao", "não", "false", "none", "nan", "n/a"}:
-        return 0
-    return 1
+    for coluna, valor in (("_profissao", profissao), ("_cbo", cbo), ("_uf", uf)):
+        if valor is None or valor == "" or valor == []:
+            continue
+        valores = valor if isinstance(valor, list) else [valor]
+        mascara &= df[coluna].isin(valores).to_numpy(copy=False)
+
+    return mascara
 
 
 def contar_colunas_binarias(dataframe, colunas, limite=12):
     resultados = []
+
     for coluna in colunas:
         if coluna not in dataframe.columns:
             continue
-        quantidade = int(dataframe[coluna].apply(valor_foi_mencionado).sum())
-        resultados.append({"item": coluna.upper().replace("_", " "), "frequencia": quantidade})
+        resultados.append({
+            "item": coluna.upper().replace("_", " "),
+            "frequencia": int(dataframe[coluna].sum()),
+        })
 
     if not resultados:
         return pd.DataFrame(columns=["item", "frequencia"])
@@ -663,6 +459,26 @@ def contar_colunas_binarias(dataframe, colunas, limite=12):
         .sort_values("frequencia", ascending=False)
         .head(limite)
     )
+
+
+# =========================================================
+# DIAGNÓSTICO LEVE DE MEMÓRIA
+# =========================================================
+
+memoria_caged = df_caged.memory_usage(deep=True).sum() / (1024 ** 2)
+memoria_skills = df_skills.memory_usage(deep=True).sum() / (1024 ** 2)
+outliers_removidos = int((~df_caged["_salario_valido"]).sum())
+
+print("\n==========================================")
+print("DADOS DO DASHBOARD")
+print("==========================================")
+print(f"Registros CAGED: {len(df_caged):,}")
+print(f"CAGED em memória: {memoria_caged:.2f} MB")
+print(f"Vagas em memória: {memoria_skills:.2f} MB")
+print(f"CBOs encontrados: {df_caged['_cbo'].nunique()}")
+print(f"Profissões encontradas: {df_caged['_profissao'].nunique()}")
+print(f"Outliers salariais marcados por IQR: {outliers_removidos:,}")
+print("==========================================\n")
 
 # =========================================================
 # SIDEBAR
@@ -1076,6 +892,7 @@ qualificacoes = html.Div(
 # DADOS DAS SKILLS
 # =========================================================
 
+
 SKILLS = [
     {
         "titulo": "Site Livraria Prisma",
@@ -1244,8 +1061,8 @@ SKILLS = [
         ),
 
         "descricao": (
-            "O projeto teve como objetivo analisar e comparar as avaliações de cinco obras diferentes por meio de técnicas de análise de dados e visualização gráfica. "
-            "Para isso, foi desenvolvida uma aplicação interativa utilizando Python e Streamlit, permitindo apresentar os resultados de maneira organizada, visual e de fácil interpretação. A análise foi baseada principalmente na utilização de Boxplots, gráficos que possibilitam observar a distribuição das avaliações de cada obra."
+            "A apresentação explora dados de proficiência, comparando faculdades públicas e privadas e destacando as instituições com melhores e piores resultados. Também aponta fatores relacionados ao desempenho, como infraestrutura, corpo docente, currículo, pesquisa e preparação dos alunos."
+
         ),
 
         "imagens": [
@@ -1273,8 +1090,8 @@ SKILLS = [
         ),
 
         "descricao": (
-            "A apresentação explora dados de proficiência, comparando faculdades públicas e privadas e destacando as instituições com melhores e piores resultados. Também aponta fatores relacionados ao desempenho, como infraestrutura, corpo docente, currículo, pesquisa e preparação dos alunos."
-        ),
+            "O projeto teve como objetivo analisar e comparar as avaliações de cinco obras diferentes por meio de técnicas de análise de dados e visualização gráfica. "
+            "Para isso, foi desenvolvida uma aplicação interativa utilizando Python e Streamlit, permitindo apresentar os resultados de maneira organizada, visual e de fácil interpretação. A análise foi baseada principalmente na utilização de Boxplots, gráficos que possibilitam observar a distribuição das avaliações de cada obra."        ),
 
         "imagens": [
             "imgs/c-civil-1.jpeg",
@@ -1291,6 +1108,7 @@ SKILLS = [
         ]
     },
 ]
+
 def criar_skill_card(skill, index):
 
     return html.Div(
@@ -2726,56 +2544,56 @@ def controlar_skill_modal(card_clicks, close_click):
     Input("filtro-uf", "value"),
 )
 def atualizar_dashboard_redes(profissao, cbo, uf):
-    # Opções dos filtros, baseadas no CAGED tratado.
-    opcoes_profissao = [
-        {"label": valor.title(), "value": valor}
-        for valor in sorted(df_caged["_profissao"].dropna().unique())
-    ]
-    opcoes_cbo = [
-        {"label": valor, "value": valor}
-        for valor in sorted(df_caged["_cbo"].dropna().unique())
-        if valor
-    ]
-    opcoes_uf = [
-        {"label": valor, "value": valor}
-        for valor in sorted(df_caged["_uf"].dropna().unique())
-        if valor
-    ]
+    # -----------------------------------------------------
+    # Máscaras: nenhuma cópia integral de df_caged é criada.
+    # -----------------------------------------------------
+    mascara_mercado = construir_mascara(df_caged, profissao, cbo, uf)
 
-    # Aplica os mesmos filtros às duas bases.
-    dados = df_analise.copy()
-    vagas = df_skills.copy()
-    for coluna, valor in (("_profissao", profissao), ("_cbo", cbo), ("_uf", uf)):
-        dados = aplicar_filtro(dados, coluna, valor)
-        vagas = aplicar_filtro(vagas, coluna, valor)
+    # Frequência/quantidade usam todos os registros válidos de mercado.
+    total_registros = int(mascara_mercado.sum())
 
-    if dados.empty:
+    if total_registros == 0:
         vazio = figura_vazia("Nenhum dado encontrado para os filtros selecionados.")
         return (
-            opcoes_profissao, opcoes_cbo, opcoes_uf,
+            OPCOES_PROFISSAO, OPCOES_CBO, OPCOES_UF,
             "0", "—", "—", "0",
             vazio, vazio, vazio, vazio, vazio, vazio, vazio,
             html.P("Nenhum registro encontrado."),
             "Não existem dados para os filtros selecionados.",
         )
 
+    # Estatísticas salariais usam o mesmo recorte, mas excluem somente
+    # os outliers marcados pelo método IQR por profissão.
+    mascara_salarios = mascara_mercado & df_caged["_salario_valido"].to_numpy(copy=False)
+
+    # Em situações extremas, se o IQR removesse tudo, voltamos ao recorte bruto
+    # para que a página não quebre.
+    if not mascara_salarios.any():
+        mascara_salarios = mascara_mercado.copy()
+
+    # Base de vagas é pequena (1000 linhas), então este recorte custa muito pouco.
+    mascara_vagas = construir_mascara(df_skills, profissao, cbo, uf)
+    vagas = df_skills.loc[mascara_vagas]
+
     # =====================================================
     # KPIs
     # =====================================================
-    total_registros = len(dados)
-    salario_medio = dados["_salario"].mean()
-    desvio_padrao = dados["_salario"].std()
-    total_profissoes = dados["_profissao"].nunique()
+    salarios = df_caged.loc[mascara_salarios, "_salario"]
+    salario_medio = float(salarios.mean())
+    desvio_padrao = float(salarios.std()) if len(salarios) > 1 else 0.0
+    total_profissoes = int(df_caged.loc[mascara_mercado, "_profissao"].nunique())
 
     # =====================================================
-    # Frequência das profissões
+    # Frequência das profissões - base de mercado completa
     # =====================================================
     frequencia = (
-        dados.groupby("_profissao")
-        .size()
+        df_caged.loc[mascara_mercado, "_profissao"]
+        .value_counts(sort=False)
+        .rename_axis("_profissao")
         .reset_index(name="frequencia")
-        .sort_values("frequencia", ascending=True)
     )
+    frequencia = frequencia[frequencia["frequencia"] > 0].sort_values("frequencia", ascending=True)
+
     fig_frequencia = px.bar(
         frequencia,
         x="frequencia",
@@ -2790,18 +2608,24 @@ def atualizar_dashboard_redes(profissao, cbo, uf):
     fig_frequencia = aplicar_tema_figura(fig_frequencia)
 
     # =====================================================
-    # Média salarial e desvio-padrão por profissão
+    # Estatísticas salariais por profissão - dados tratados
     # =====================================================
+    dados_salariais = df_caged.loc[
+        mascara_salarios,
+        ["_profissao", "_uf", "_salario"],
+    ]
+
     estatisticas_profissao = (
-        dados.groupby("_profissao")
-        .agg(
-            salario_medio=("_salario", "mean"),
-            desvio_padrao=("_salario", "std"),
-            minimo=("_salario", "min"),
-            maximo=("_salario", "max"),
-            quantidade=("_salario", "count"),
-        )
+        dados_salariais.groupby("_profissao", observed=True)["_salario"]
+        .agg(["mean", "std", "min", "max", "count"])
         .reset_index()
+        .rename(columns={
+            "mean": "salario_medio",
+            "std": "desvio_padrao",
+            "min": "minimo",
+            "max": "maximo",
+            "count": "quantidade",
+        })
     )
     estatisticas_profissao["desvio_padrao"] = estatisticas_profissao["desvio_padrao"].fillna(0)
     estatisticas_profissao = estatisticas_profissao.sort_values("salario_medio", ascending=False)
@@ -2821,61 +2645,90 @@ def atualizar_dashboard_redes(profissao, cbo, uf):
     fig_salario_profissao = aplicar_tema_figura(fig_salario_profissao)
 
     # =====================================================
-    # Histograma dos salários
+    # Histograma otimizado
     # =====================================================
-    quantidade_bins = max(10, min(35, int(np.sqrt(len(dados)))))
-    fig_histograma = px.histogram(
-        dados,
-        x="_salario",
-        nbins=quantidade_bins,
-        labels={"_salario": "Salário"},
-        color_discrete_sequence=["#00d9ff"],
-    )
-    fig_histograma.update_layout(bargap=0.04)
-    fig_histograma.update_traces(
-        hovertemplate="Faixa salarial: %{x}<br>Frequência: %{y}<extra></extra>"
-    )
-    fig_histograma = aplicar_tema_figura(fig_histograma)
+    # O Plotly recebe somente ~10-35 barras, e não centenas de milhares
+    # de salários individuais. Isso reduz muito RAM e tráfego de rede.
+    salarios_array = salarios.to_numpy(dtype=np.float32, copy=False)
+
+    if salarios_array.size == 0:
+        fig_histograma = figura_vazia("Não existem salários para o recorte selecionado.")
+    else:
+        quantidade_bins = max(10, min(35, int(np.sqrt(salarios_array.size))))
+        frequencias_hist, limites_hist = np.histogram(salarios_array, bins=quantidade_bins)
+        centros_hist = (limites_hist[:-1] + limites_hist[1:]) / 2
+        larguras_hist = np.diff(limites_hist)
+
+        fig_histograma = go.Figure(
+            data=[
+                go.Bar(
+                    x=centros_hist,
+                    y=frequencias_hist,
+                    width=larguras_hist,
+                    marker_color="#00d9ff",
+                    hovertemplate=(
+                        "Salário aproximado: R$ %{x:,.2f}"
+                        "<br>Frequência: %{y}"
+                        "<extra></extra>"
+                    ),
+                )
+            ]
+        )
+        fig_histograma.update_layout(
+            bargap=0.04,
+            xaxis_title="Salário",
+            yaxis_title="Frequência",
+        )
+        fig_histograma = aplicar_tema_figura(fig_histograma)
 
     # =====================================================
     # Salário médio por UF
     # =====================================================
+    dados_regionais = dados_salariais[
+        ~dados_salariais["_uf"].astype("string").isin(["", "NAO IDENTIFICADA", "NÃO IDENTIFICADA"])
+    ]
+
     salario_uf = (
-        dados.groupby("_uf")
-        .agg(salario_medio=("_salario", "mean"), quantidade=("_salario", "count"))
+        dados_regionais.groupby("_uf", observed=True)["_salario"]
+        .agg(["mean", "count"])
         .reset_index()
+        .rename(columns={"mean": "salario_medio", "count": "quantidade"})
         .sort_values("salario_medio", ascending=False)
     )
-    fig_salario_uf = px.bar(
-        salario_uf,
-        x="_uf",
-        y="salario_medio",
-        labels={"_uf": "UF", "salario_medio": "Salário médio"},
-        color_discrete_sequence=["#bdff00"],
-    )
-    fig_salario_uf.update_traces(
-        hovertemplate="<b>%{x}</b><br>Salário médio: R$ %{y:,.2f}<extra></extra>"
-    )
-    fig_salario_uf = aplicar_tema_figura(fig_salario_uf)
+
+    if salario_uf.empty:
+        fig_salario_uf = figura_vazia("Não há UFs identificadas para o recorte selecionado.")
+    else:
+        fig_salario_uf = px.bar(
+            salario_uf,
+            x="_uf",
+            y="salario_medio",
+            labels={"_uf": "UF", "salario_medio": "Salário médio"},
+            color_discrete_sequence=["#bdff00"],
+        )
+        fig_salario_uf.update_traces(
+            hovertemplate="<b>%{x}</b><br>Salário médio: R$ %{y:,.2f}<extra></extra>"
+        )
+        fig_salario_uf = aplicar_tema_figura(fig_salario_uf)
 
     # =====================================================
     # Heatmap profissão x UF x salário
     # =====================================================
     heatmap_dados = (
-        dados.groupby(["_profissao", "_uf"])["_salario"]
+        dados_regionais.groupby(["_profissao", "_uf"], observed=True)["_salario"]
         .mean()
         .reset_index()
     )
-    matriz = heatmap_dados.pivot(index="_profissao", columns="_uf", values="_salario")
 
-    if matriz.empty:
+    if heatmap_dados.empty:
         fig_heatmap = figura_vazia("Dados insuficientes para o mapa de calor.")
     else:
+        matriz = heatmap_dados.pivot(index="_profissao", columns="_uf", values="_salario")
         fig_heatmap = go.Figure(
             data=go.Heatmap(
                 z=matriz.values,
-                x=matriz.columns,
-                y=matriz.index,
+                x=matriz.columns.astype(str),
+                y=matriz.index.astype(str),
                 colorscale=[[0, "#f2f2f2"], [0.45, "#00d9ff"], [1, "#765cff"]],
                 colorbar=dict(title="Salário"),
                 hovertemplate=(
@@ -2886,7 +2739,7 @@ def atualizar_dashboard_redes(profissao, cbo, uf):
         fig_heatmap = aplicar_tema_figura(fig_heatmap)
 
     # =====================================================
-    # Skills e certificações — colunas 0/1 da base de vagas
+    # Skills e certificações - base pequena / uint8
     # =====================================================
     contagem_skills = contar_colunas_binarias(vagas, COLUNAS_SKILLS, limite=12)
     if contagem_skills.empty or contagem_skills["frequencia"].sum() == 0:
@@ -2935,21 +2788,38 @@ def atualizar_dashboard_redes(profissao, cbo, uf):
     )
 
     linhas = []
-    for _, row in estatisticas_profissao.iterrows():
-        media = row["salario_medio"]
-        desvio = row["desvio_padrao"]
-        limite_inferior = max(0, media - desvio)
+    for (
+        nome_profissao,
+        media,
+        desvio,
+        minimo,
+        maximo,
+        quantidade,
+    ) in estatisticas_profissao[
+        [
+            "_profissao",
+            "salario_medio",
+            "desvio_padrao",
+            "minimo",
+            "maximo",
+            "quantidade",
+        ]
+    ].itertuples(index=False, name=None):
+        media = float(media)
+        desvio = float(desvio)
+        limite_inferior = max(0.0, media - desvio)
         limite_superior = media + desvio
+
         linhas.append(
             html.Tr([
-                html.Td(str(row["_profissao"]).title()),
+                html.Td(str(nome_profissao).title()),
                 html.Td(formatar_moeda(media)),
                 html.Td(formatar_moeda(desvio)),
                 html.Td(formatar_moeda(limite_inferior)),
                 html.Td(formatar_moeda(limite_superior)),
-                html.Td(formatar_moeda(row["minimo"])),
-                html.Td(formatar_moeda(row["maximo"])),
-                html.Td(int(row["quantidade"])),
+                html.Td(formatar_moeda(minimo)),
+                html.Td(formatar_moeda(maximo)),
+                html.Td(int(quantidade)),
             ])
         )
 
@@ -2960,23 +2830,34 @@ def atualizar_dashboard_redes(profissao, cbo, uf):
     # =====================================================
     profissao_mais_frequente = frequencia.sort_values("frequencia", ascending=False).iloc[0]
     maior_salario = estatisticas_profissao.iloc[0]
-    melhor_uf = salario_uf.iloc[0]
+
+    if salario_uf.empty:
+        trecho_uf = "Não há UF identificada suficiente para comparar a remuneração regional. "
+    else:
+        melhor_uf = salario_uf.iloc[0]
+        trecho_uf = (
+            f"A UF com maior salário médio é {melhor_uf['_uf']}, com "
+            f"{formatar_moeda(melhor_uf['salario_medio'])}. "
+        )
 
     insight = (
-        f"No recorte selecionado, {profissao_mais_frequente['_profissao'].title()} "
+        f"No recorte selecionado, {str(profissao_mais_frequente['_profissao']).title()} "
         f"é a profissão com maior frequência ({int(profissao_mais_frequente['frequencia'])} registros). "
         f"A maior remuneração média por profissão é de "
-        f"{maior_salario['_profissao'].title()}, com {formatar_moeda(maior_salario['salario_medio'])}. "
-        f"A UF com maior salário médio é {melhor_uf['_uf']}, com "
-        f"{formatar_moeda(melhor_uf['salario_medio'])}. "
+        f"{str(maior_salario['_profissao']).title()}, com {formatar_moeda(maior_salario['salario_medio'])}. "
+        f"{trecho_uf}"
         f"A média salarial geral do recorte é {formatar_moeda(salario_medio)}, "
-        f"com desvio-padrão de {formatar_moeda(desvio_padrao)}."
+        f"com desvio-padrão de {formatar_moeda(desvio_padrao)}. "
+        "As estatísticas salariais utilizam tratamento de valores extremos pelo método IQR."
     )
 
+    # Libera referências grandes do callback assim que possível.
+    del dados_salariais, dados_regionais, salarios, salarios_array
+
     return (
-        opcoes_profissao,
-        opcoes_cbo,
-        opcoes_uf,
+        OPCOES_PROFISSAO,
+        OPCOES_CBO,
+        OPCOES_UF,
         f"{total_registros:,}".replace(",", "."),
         formatar_moeda(salario_medio),
         formatar_moeda(desvio_padrao),
