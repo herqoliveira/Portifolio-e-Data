@@ -1057,7 +1057,7 @@ SKILLS = [
         "imagem": "imgs/enamed-capa.jpeg",
 
         "resumo": (
-            "projeto consistiu no desenvolvimento de uma aplicação em Streamlit para realizar uma análise comparativa de cinco obras distintas, utilizando dados relacionados às suas avaliações."
+            "O trabalho analisa os resultados do ENAMED 2025, identificando diferenças de desempenho entre instituições e regiões do Brasil."
         ),
 
         "descricao": (
@@ -1086,7 +1086,7 @@ SKILLS = [
         "imagem": "imgs/c-civil-capa.jpeg",
 
         "resumo": (
-            "O trabalho analisa os resultados do ENAMED 2025, identificando diferenças de desempenho entre instituições e regiões do Brasil."
+            "projeto consistiu no desenvolvimento de uma aplicação em Streamlit para realizar uma análise comparativa de cinco obras distintas, utilizando dados relacionados às suas avaliações."
         ),
 
         "descricao": (
