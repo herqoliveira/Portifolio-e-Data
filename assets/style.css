@@ -2199,3 +2199,87 @@ body {
     }
 
 }
+
+/* ========================================================
+   JUSTIFICATIVAS DA ANÁLISE
+======================================================== */
+
+.analysis-note {
+    margin: 16px 8px 8px;
+    padding-top: 18px;
+    border-top: 1px solid #dddddd;
+
+    color: #666666;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+
+/* ========================================================
+   METODOLOGIA
+======================================================== */
+
+.methodology-card {
+    margin-top: 45px;
+    margin-bottom: 70px;
+    padding: 36px;
+
+    background: #ffffff;
+    border: 2px solid #111111;
+
+    position: relative;
+}
+
+.methodology-card::before {
+    content: "";
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 6px;
+
+    background: linear-gradient(90deg,
+            #bdff00,
+            #00d9ff,
+            #765cff);
+}
+
+.methodology-card h2 {
+    margin-bottom: 25px;
+
+    color: #111111;
+    font-size: 34px;
+    letter-spacing: -1.5px;
+}
+
+.methodology-text {
+    max-width: 900px;
+    margin-bottom: 16px;
+
+    color: #444444;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ========================================================
+   RESPONSIVO
+======================================================== */
+
+@media (max-width: 768px) {
+    .methodology-card {
+        padding: 24px;
+        margin-top: 30px;
+        margin-bottom: 45px;
+    }
+
+    .methodology-card h2 {
+        font-size: 28px;
+    }
+
+    .analysis-note {
+        font-size: 11px;
+    }
+}

@@ -1477,6 +1477,62 @@ dashboard = html.Div(
             ]
         ),
 
+ # =====================================================
+        # METODOLOGIA
+        # =====================================================
+
+        html.Div(
+            className="methodology-card",
+            children=[
+
+                html.P(
+                    "METODOLOGIA",
+                    className="section-number"
+                ),
+
+                html.H2(
+                    "Como os dados foram analisados?"
+                ),
+
+                html.P(
+                    """
+                    A análise utiliza duas fontes de dados complementares.
+                    A base do CAGED é utilizada para estudar a frequência
+                    das ocupações, remuneração e distribuição regional dos
+                    profissionais. A base de vagas é utilizada para analisar
+                    competências técnicas e certificações demandadas pelo
+                    mercado.
+                    """,
+                    className="methodology-text"
+                ),
+
+                html.P(
+                    """
+                    Para permitir a comparação entre as duas estruturas,
+                    cargos, códigos CBO e Unidades Federativas foram
+                    padronizados. Dessa forma, os dados podem ser relacionados
+                    pelas dimensões profissão, CBO e UF sem alterar a
+                    interpretação original de cada fonte.
+                    """,
+                    className="methodology-text"
+                ),
+
+                html.P(
+                    """
+                    Na análise salarial, valores extremos são identificados
+                    pelo método do intervalo interquartil (IQR). A frequência
+                    das profissões considera todos os registros válidos,
+                    enquanto média, desvio-padrão e visualizações salariais
+                    utilizam o conjunto tratado. Essa separação reduz a
+                    influência de outliers sem distorcer a representação da
+                    frequência das ocupações.
+                    """,
+                    className="methodology-text"
+                )
+
+            ]
+        ),
+
 
         # =====================================================
         # PRIMEIRA LINHA DE GRÁFICOS
@@ -1532,6 +1588,20 @@ dashboard = html.Div(
                                 )
 
                             ]
+                        ),
+
+                        html.P(
+                            """
+                            Este gráfico apresenta a frequência das profissões
+                            presentes na base do CAGED. O gráfico de barras foi
+                            escolhido porque profissão é uma variável categórica,
+                            permitindo comparar diretamente a quantidade de
+                            registros entre as ocupações. Todos os registros
+                            válidos são considerados nesta contagem, pois valores
+                            salariais extremos não alteram a classificação
+                            profissional do trabalhador.
+                            """,
+                            className="analysis-note"
                         )
 
                     ]
@@ -1582,6 +1652,19 @@ dashboard = html.Div(
                                 )
 
                             ]
+                        ),
+
+                        html.P(
+                            """
+                            A remuneração de cada profissão é representada pela
+                            média salarial. As barras de erro correspondem a um
+                            desvio-padrão abaixo e acima da média, indicando a
+                            dispersão dos salários. Quanto maior o desvio-padrão,
+                            maior a variabilidade salarial observada. Para reduzir
+                            a influência de valores extremos, esta análise utiliza
+                            tratamento estatístico pelo método IQR.
+                            """,
+                            className="analysis-note"
                         )
 
                     ]
@@ -1668,6 +1751,19 @@ dashboard = html.Div(
                         )
 
                     ]
+                ),
+
+                html.P(
+                    """
+                    O histograma representa a distribuição dos salários em
+                    faixas de remuneração e permite identificar onde ocorre a
+                    maior concentração de registros. Essa visualização é
+                    adequada porque salário é uma variável quantitativa. Antes
+                    da construção do gráfico, os valores extremos são tratados
+                    pelo método IQR para evitar que observações muito distantes
+                    prejudiquem a interpretação da distribuição.
+                    """,
+                    className="analysis-note"
                 )
 
             ]
@@ -1750,6 +1846,18 @@ dashboard = html.Div(
                                 )
 
                             ]
+                        ),
+
+                        html.P(
+                            """
+                            O gráfico compara a remuneração média entre as
+                            Unidades Federativas presentes na base. O objetivo é
+                            verificar diferenças regionais no mercado de trabalho
+                            analisado. As médias utilizam os registros salariais
+                            válidos do recorte selecionado após o tratamento de
+                            valores extremos.
+                            """,
+                            className="analysis-note"
                         )
 
                     ]
@@ -1800,6 +1908,19 @@ dashboard = html.Div(
                                 )
 
                             ]
+                        ),
+
+                        html.P(
+                            """
+                            O mapa de calor relaciona profissão, Unidade
+                            Federativa e salário médio. Cada célula representa a
+                            remuneração média de uma profissão em determinada UF,
+                            enquanto a intensidade da cor facilita a comparação
+                            entre regiões e ocupações. Assim, é possível observar
+                            diferenças salariais regionais sem perder a distinção
+                            entre as profissões.
+                            """,
+                            className="analysis-note"
                         )
 
                     ]
@@ -1881,6 +2002,18 @@ dashboard = html.Div(
                                 )
 
                             ]
+                        ),
+
+                        html.P(
+                            """
+                            As competências técnicas são obtidas a partir da base
+                            de vagas. Cada coluna indica a presença ou ausência de
+                            determinada tecnologia ou conhecimento no anúncio.
+                            O gráfico contabiliza as vagas em que cada competência
+                            foi mencionada, permitindo identificar os conhecimentos
+                            mais recorrentes na amostra analisada.
+                            """,
+                            className="analysis-note"
                         )
 
                     ]
@@ -1931,6 +2064,18 @@ dashboard = html.Div(
                                 )
 
                             ]
+                        ),
+
+                        html.P(
+                            """
+                            Este gráfico apresenta a frequência com que
+                            certificações profissionais são mencionadas nas vagas.
+                            Ele não representa quantos profissionais possuem cada
+                            certificação, mas a demanda observada nos anúncios.
+                            Certificações mais frequentes indicam requisitos ou
+                            diferenciais mais recorrentes na amostra de vagas.
+                            """,
+                            className="analysis-note"
                         )
 
                     ]
@@ -1984,8 +2129,13 @@ dashboard = html.Div(
 
                         html.P(
                             """
-                            Média salarial, desvio padrão, valores
-                            mínimos e máximos observados na base.
+                            A tabela resume as principais estatísticas descritivas
+                            de cada profissão. Além da média e do desvio-padrão,
+                            são apresentados os limites de média menos um
+                            desvio-padrão e média mais um desvio-padrão, os valores
+                            mínimo e máximo e o número de observações. Essas
+                            medidas permitem comparar o nível de remuneração e a
+                            dispersão salarial entre as ocupações analisadas.
                             """
                         )
 
