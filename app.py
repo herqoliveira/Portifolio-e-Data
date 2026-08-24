@@ -944,13 +944,10 @@ QUALIFICACOES = [
         ),
 
         "descricao": (
-            "Participação e desenvolvimento de projetos utilizando tecnologias "
-            "como Python, React, JavaScript, APIs REST, PostgreSQL e Git. "
-            "Os projetos envolvem desde aplicações acadêmicas até sistemas "
-            "voltados para problemas reais."
+            "Escola na qual conclui o curso de Inglês, e fiz todos os estágios do curso de matemática, além de ter trabalhado por quase dois anos como Auxiliar."
         ),
 
-        "tipo": "TECNOLOGIA",
+        "tipo": "Linguagem e Matemática",
         "certificado": "imgs/certificado-kumon.jpeg",
     },
 ]
